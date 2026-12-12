@@ -1,31 +1,270 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Email Blueprint Generator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
-<link rel="stylesheet" href="style.css">
+:root{
+  --blue-bg:#0F3A5F;
+  --blue-panel:#0A2C49;
+  --grid:#1E5A85;
+  --paper:#EAF2F8;
+  --paper-dim:#8FAEC4;
+  --signal:#5FD4E0;
+  --stamp:#E2543A;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  background:var(--blue-bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  background-position:-1px -1px;
+  font-family:'IBM Plex Mono', monospace;
+  color:var(--paper);
+  padding:32px 20px 60px;
+}
+
+.frame{
+  max-width:1180px;
+  margin:0 auto;
+  position:relative;
+  border:1px solid var(--paper-dim);
+  padding:28px;
+}
+.frame::before, .frame::after,
+.frame .c2::before, .frame .c2::after{
+  content:"";
+  position:absolute;
+  width:18px;
+  height:18px;
+  border:1.5px solid var(--signal);
+}
+.frame::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+.frame::after{ top:-1px; right:-1px; border-left:none; border-bottom:none; }
+.frame .c2::before{ bottom:-1px; left:-1px; border-right:none; border-top:none; }
+.frame .c2::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+
+.masthead{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  border-bottom:1px solid var(--paper-dim);
+  padding-bottom:16px;
+  margin-bottom:24px;
+}
+.masthead h1{
+  font-family:'Archivo Narrow', sans-serif;
+  font-weight:700;
+  font-size:26px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  margin:0;
+}
+.masthead .tag{
+  font-size:11px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--paper-dim);
+  text-align:right;
+  line-height:1.6;
+}
+
+.workspace{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:24px;
+}
+@media (max-width:820px){
+  .workspace{grid-template-columns:1fr;}
+}
+
+.label{
+  font-size:11px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--signal);
+  display:block;
+  margin:0 0 6px;
+  font-family:'Archivo Narrow', sans-serif;
+  font-weight:700;
+}
+
+.field{ margin-bottom:16px; }
+
+input[type=text], select, textarea{
+  width:100%;
+  background:var(--blue-panel);
+  border:1px solid var(--paper-dim);
+  color:var(--paper);
+  font-family:'IBM Plex Mono', monospace;
+  font-size:13px;
+  padding:9px 10px;
+  outline:none;
+  transition:border-color 0.15s ease;
+}
+input[type=text]:hover, select:hover, textarea:hover{
+  border-color:var(--paper);
+}
+input[type=text]:focus-visible, select:focus-visible, textarea:focus-visible{
+  border-color:var(--signal);
+  box-shadow:0 0 0 1px var(--signal);
+}
+select{
+  appearance:none;
+  cursor:pointer;
+  padding-right:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238FAEC4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+}
+
+.toggle-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  color:var(--paper-dim);
+  margin-bottom:20px;
+  cursor:pointer;
+  user-select:none;
+}
+.toggle-row input{ accent-color:var(--stamp); width:14px; height:14px; }
+
+button.generate{
+  width:100%;
+  background:var(--stamp);
+  border:none;
+  color:var(--blue-panel);
+  font-family:'Archivo Narrow', sans-serif;
+  font-weight:700;
+  font-size:14px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:13px;
+  cursor:pointer;
+  margin-top:4px;
+  transition:background-color 0.15s ease, transform 0.1s ease;
+}
+button.generate:hover{ background:#f16847; }
+button.generate:active{ transform:translateY(1px); }
+button.generate:focus-visible, .actions button:focus-visible, .toggle-row input:focus-visible{
+  outline:1.5px solid var(--signal);
+  outline-offset:2px;
+}
+
+.controls-panel{
+  border:1px dashed var(--grid);
+  padding:18px;
+}
+
+.schematic{
+  border:1px solid var(--paper-dim);
+  min-height:400px;
+  display:flex;
+  flex-direction:column;
+}
+
+.titleblock{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  border-bottom:1px solid var(--paper-dim);
+  font-size:10.5px;
+}
+.titleblock div{
+  padding:8px 12px;
+  border-right:1px solid var(--grid);
+}
+.titleblock div:last-child{ border-right:none; }
+.titleblock .k{
+  display:block;
+  color:var(--paper-dim);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  font-size:9.5px;
+  margin-bottom:3px;
+}
+.titleblock .v{ color:var(--signal); font-weight:600; }
+
+.sections{ padding:20px 22px; flex:1; }
+
+.sec{ margin-bottom:22px; position:relative; padding-left:18px; border-left:1px dashed var(--grid); }
+.sec .tag{
+  font-family:'Archivo Narrow', sans-serif;
+  font-size:10.5px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--paper-dim);
+  margin-bottom:6px;
+}
+.sec .tag::before{ content:"— "; color:var(--signal); }
+.sec .body{ font-size:13.5px; line-height:1.6; color:var(--paper); white-space:pre-line; }
+.sec.subject .body{ font-family:'Archivo Narrow', sans-serif; font-weight:700; font-size:16px; }
+.opt{ margin-bottom:4px; }
+.opt .num{ color:var(--signal); margin-right:6px; }
+
+.cta-block{
+  display:inline-block;
+  border:1.5px solid var(--stamp);
+  color:var(--stamp);
+  padding:8px 18px;
+  font-family:'Archivo Narrow', sans-serif;
+  font-weight:700;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  font-size:13px;
+  margin-top:4px;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  border-top:1px solid var(--paper-dim);
+  padding:14px 22px;
+}
+.actions button{
+  background:transparent;
+  border:1px solid var(--paper-dim);
+  color:var(--paper);
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px;
+  padding:8px 14px;
+  cursor:pointer;
+}
+.actions button:hover{ border-color:var(--signal); color:var(--signal); }
+
+.empty{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--paper-dim);
+  font-size:12.5px;
+  letter-spacing:0.05em;
+  padding:60px 20px;
+  text-align:center;
+}
+</style>
 </head>
-
 <body>
 
 <div class="frame">
   <div class="c2"></div>
 
   <div class="masthead">
-    <h1>Email Blueprint Generator</h1>
-    <div class="tag">
-      Automated sequence copy<br>
-      Drafting tool
-    </div>
+    <h1>Email blueprint generator</h1>
+    <div class="tag">Automated sequence copy<br>Drafting tool</div>
   </div>
 
   <div class="workspace">
 
     <div class="controls-panel">
-
       <div class="field">
         <label class="label">Email type</label>
         <select id="type">
@@ -47,7 +286,7 @@
 
       <div class="field">
         <label class="label">Recipient / audience</label>
-        <input type="text" id="audience" placeholder="e.g. new subscribers">
+        <input type="text" id="audience" placeholder="e.g. new subscribers (optional)">
       </div>
 
       <div class="field">
@@ -75,34 +314,317 @@
         Include scarcity / urgency line
       </label>
 
-      <button class="generate" id="genBtn">
-        Generate Blueprint
-      </button>
-
+      <button class="generate" id="genBtn">Generate blueprint</button>
     </div>
 
     <div class="schematic">
-
       <div id="titleblock" class="titleblock" style="display:none;"></div>
-
       <div id="output">
-        <div class="empty">
-          Fill in the fields and generate to see the schematic —
-          subject lines, preheader, hook, body, and CTA block.
-        </div>
+        <div class="empty">Fill in the fields and generate to see the schematic —<br>subject lines, preheader, hook, body, and CTA block.</div>
       </div>
-
       <div class="actions" id="actionsBar" style="display:none;">
         <button id="copyBtn">Copy blueprint as text</button>
         <button id="rerollBtn">Reroll variants</button>
       </div>
-
     </div>
 
   </div>
 </div>
 
-<script src="script.js"></script>
+<script>
+const VOICES = {
+  friendly: { greet:a=>`Hey ${a||'there'},`, close:"Talk soon,", punch:"!", adj:["easy","simple","quick"], verb:["grab","dive in","check it out"] },
+  professional: { greet:a=>`Hi ${a||'there'},`, close:"Best regards,", punch:".", adj:["effective","reliable","efficient"], verb:["get started","review the details","take a look"] },
+  bold: { greet:a=>`${a||'Hey'} —`, close:"Let's go,", punch:"!", adj:["unstoppable","game-changing","huge"], verb:["claim it now","move fast","don't wait"] },
+  warm: { greet:a=>`Hi ${a||'friend'},`, close:"With gratitude,", punch:".", adj:["thoughtful","meaningful","genuine"], verb:["take a moment","settle in","see for yourself"] }
+};
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+function fields(){
+  return {
+    type: document.getElementById('type').value,
+    brand: document.getElementById('brand').value.trim() || 'your brand',
+    audience: document.getElementById('audience').value.trim(),
+    benefit: document.getElementById('benefit').value.trim() || 'a better way to get things done',
+    cta: document.getElementById('cta').value.trim() || 'Get started',
+    tone: document.getElementById('tone').value,
+    urgency: document.getElementById('urgency').checked
+  };
+}
+
+const TYPE_LABEL = {
+  welcome:"Welcome / onboarding", cart:"Abandoned cart", winback:"Re-engagement",
+  postpurchase:"Post-purchase", promo:"Promotional", newsletter:"Newsletter",
+  event:"Event invite", trial:"Trial ending"
+};
+
+function buildBlueprint(f){
+  const v = VOICES[f.tone];
+  const brand = f.brand, benefit = f.benefit, cta = f.cta, aud = f.audience;
+
+  const banks = {
+    welcome: {
+      subjects: [
+        `Welcome to ${brand}${v.punch}`,
+        `You're in — here's how to get ${benefit}`,
+        `Let's get you set up with ${brand}`
+      ],
+      preheader: `A quick guide to ${benefit}, no fluff.`,
+      hooks: [
+        `${v.greet(aud)} welcome to ${brand}.`,
+        `${v.greet(aud)} glad you're here.`
+      ],
+      body: [
+        `You just joined ${brand}, and the fastest way to see value is to focus on one thing first: ${benefit}.`,
+        `Most people who ${v.verb[0]} in the first week get the most out of ${brand} long-term. Here's where to start.`
+      ],
+      ctaHead: `Take the first step`,
+      ctaSub: `It takes about two minutes.`
+    },
+    cart: {
+      subjects: [
+        `You left something behind`,
+        `Still thinking it over?`,
+        `Your cart is waiting`
+      ],
+      preheader: `Come back and finish up — it's still here.`,
+      hooks: [
+        `${v.greet(aud)} noticed you didn't finish checking out.`,
+        `${v.greet(aud)} your items are still saved.`
+      ],
+      body: [
+        `We saved everything in your cart, so you can pick up right where you left off.`,
+        `If something got in the way, no problem — just come back whenever you're ready for ${benefit}.`
+      ],
+      ctaHead: `Finish checking out`,
+      ctaSub: `Your cart is saved and ready.`
+    },
+    winback: {
+      subjects: [
+        `We miss you at ${brand}`,
+        `It's been a while — here's what's new`,
+        `Come back to ${benefit}`
+      ],
+      preheader: `A lot has changed since your last visit.`,
+      hooks: [
+        `${v.greet(aud)} it's been a minute since we've seen you.`,
+        `${v.greet(aud)} we've made some changes since you were last here.`
+      ],
+      body: [
+        `We've been working on making ${brand} better, especially around ${benefit}.`,
+        `We'd love to have you back — no pressure, just an open door.`
+      ],
+      ctaHead: `See what's new`,
+      ctaSub: `Jump back in whenever you're ready.`
+    },
+    postpurchase: {
+      subjects: [
+        `Thanks for your order${v.punch}`,
+        `Here's what happens next`,
+        `You're all set with ${brand}`
+      ],
+      preheader: `Order details and a few tips inside.`,
+      hooks: [
+        `${v.greet(aud)} thanks for your order.`,
+        `${v.greet(aud)} your order with ${brand} is confirmed.`
+      ],
+      body: [
+        `We're getting everything ready. In the meantime, here's how to get the most out of ${benefit}.`,
+        `If anything comes up, we're one reply away.`
+      ],
+      ctaHead: `Track your order`,
+      ctaSub: `Updates land in your inbox automatically.`
+    },
+    promo: {
+      subjects: [
+        `${cap(benefit)} — for a limited time`,
+        `This one's worth opening`,
+        `A deal built for you`
+      ],
+      preheader: `Here's the offer, no catch.`,
+      hooks: [
+        `${v.greet(aud)} we've got something for you.`,
+        `${v.greet(aud)} this offer won't last.`
+      ],
+      body: [
+        `Right now, ${brand} is offering ${benefit} — one of our best deals this season.`,
+        `It's simple: ${v.verb[1]} and see if it's a fit.`
+      ],
+      ctaHead: `Claim the offer`,
+      ctaSub: `Available while supplies last.`
+    },
+    newsletter: {
+      subjects: [
+        `What's new at ${brand} this week`,
+        `Your roundup is here`,
+        `A few things worth your time`
+      ],
+      preheader: `Highlights, updates, and one thing to try.`,
+      hooks: [
+        `${v.greet(aud)} here's what's been happening.`,
+        `${v.greet(aud)} a short roundup for you.`
+      ],
+      body: [
+        `Here's what stood out this week, plus one update related to ${benefit}.`,
+        `As always, feel free to reply — we read every message.`
+      ],
+      ctaHead: `Read the full roundup`,
+      ctaSub: `About a three-minute read.`
+    },
+    event: {
+      subjects: [
+        `You're invited: join us`,
+        `Save your spot`,
+        `An event built around ${benefit}`
+      ],
+      preheader: `Details, timing, and how to RSVP.`,
+      hooks: [
+        `${v.greet(aud)} we're hosting something we think you'll like.`,
+        `${v.greet(aud)} you're invited to join us.`
+      ],
+      body: [
+        `We're bringing together people interested in ${benefit} for a session hosted by ${brand}.`,
+        `Spots are limited, so grab yours early.`
+      ],
+      ctaHead: `Save your spot`,
+      ctaSub: `Takes less than a minute to RSVP.`
+    },
+    trial: {
+      subjects: [
+        `Your trial ends soon`,
+        `Don't lose access to ${brand}`,
+        `A few days left`
+      ],
+      preheader: `Here's how to keep everything you've set up.`,
+      hooks: [
+        `${v.greet(aud)} your trial is wrapping up soon.`,
+        `${v.greet(aud)} just a heads-up on your trial.`
+      ],
+      body: [
+        `You've been using ${brand} to work toward ${benefit} — upgrading keeps all of that in place.`,
+        `No surprises: here's exactly what changes when you upgrade.`
+      ],
+      ctaHead: `Keep your access`,
+      ctaSub: `Upgrade takes under a minute.`
+    }
+  };
+
+  const b = banks[f.type];
+  const ps = f.urgency
+    ? pick([
+        `This offer wraps up soon — worth acting on now.`,
+        `Spots or supply are limited, so don't wait too long.`,
+        `Once this window closes, it's closed.`
+      ])
+    : null;
+
+  return {
+    typeLabel: TYPE_LABEL[f.type],
+    subjects: b.subjects,
+    preheader: b.preheader,
+    hook: pick(b.hooks),
+    body: b.body,
+    ctaHead: b.ctaHead,
+    ctaSub: b.ctaSub,
+    ctaText: cta,
+    ps,
+    closer: v.close,
+    brand
+  };
+}
+
+function render(bp, f){
+  const tb = document.getElementById('titleblock');
+  tb.style.display = 'grid';
+  tb.innerHTML = `
+    <div><span class="k">Type</span><span class="v">${bp.typeLabel}</span></div>
+    <div><span class="k">Tone</span><span class="v">${cap(f.tone)}</span></div>
+    <div><span class="k">Brand</span><span class="v">${bp.brand}</span></div>
+    <div><span class="k">Rev</span><span class="v">${new Date().toLocaleDateString()}</span></div>
+  `;
+
+  const out = document.getElementById('output');
+  out.innerHTML = `
+    <div class="sections">
+      <div class="sec subject">
+        <div class="tag">Subject line options</div>
+        <div class="body">${bp.subjects.map((s,i)=>`<div class="opt"><span class="num">0${i+1}</span>${s}</div>`).join('')}</div>
+      </div>
+      <div class="sec">
+        <div class="tag">Preheader</div>
+        <div class="body">${bp.preheader}</div>
+      </div>
+      <div class="sec">
+        <div class="tag">Opening hook</div>
+        <div class="body">${bp.hook}</div>
+      </div>
+      <div class="sec">
+        <div class="tag">Body</div>
+        <div class="body">${bp.body.join('\\n\\n')}</div>
+      </div>
+      <div class="sec">
+        <div class="tag">Call to action block</div>
+        <div class="body">${bp.ctaHead} — ${bp.ctaSub}</div>
+        <div class="cta-block">${bp.ctaText}</div>
+      </div>
+      ${bp.ps ? `<div class="sec"><div class="tag">Urgency line</div><div class="body">${bp.ps}</div></div>` : ''}
+      <div class="sec" style="border-left:none; padding-left:0;">
+        <div class="body" style="color:var(--paper-dim);">${bp.closer}<br>${bp.brand}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('actionsBar').style.display = 'flex';
+}
+
+let currentField = null;
+
+function generate(){
+  const f = fields();
+  currentField = f;
+  const bp = buildBlueprint(f);
+  window.__lastBp = bp;
+  render(bp, f);
+}
+
+function toPlainText(bp){
+  return [
+    `SUBJECT LINE OPTIONS`,
+    ...bp.subjects.map((s,i)=>`  ${i+1}. ${s}`),
+    ``,
+    `PREHEADER`,
+    `  ${bp.preheader}`,
+    ``,
+    `OPENING HOOK`,
+    `  ${bp.hook}`,
+    ``,
+    `BODY`,
+    `  ${bp.body.join('\\n\\n  ')}`,
+    ``,
+    `CALL TO ACTION`,
+    `  ${bp.ctaHead} — ${bp.ctaSub}`,
+    `  [ ${bp.ctaText} ]`,
+    bp.ps ? `\\nURGENCY LINE\\n  ${bp.ps}` : '',
+    ``,
+    `  ${bp.closer}`,
+    `  ${bp.brand}`
+  ].join('\\n');
+}
+
+document.getElementById('genBtn').addEventListener('click', generate);
+document.getElementById('rerollBtn').addEventListener('click', generate);
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if(!window.__lastBp) return;
+  const text = toPlainText(window.__lastBp);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => btn.textContent = orig, 1200);
+  });
+});
+</script>
 
 </body>
 </html>
